@@ -2238,14 +2238,14 @@ async function enterSession(session) {
   SAVE_KEY = SAVE_BASE + '-' + cloudUser.id;
   save = mkSave(); loadSave();
   setLgMsg('Đang tải tiến trình...', '');
-  let cloudRow = null, failed = false;
+  let cloudRow = null, failed = false, failMsg = '';
   try {
     const { data, error } = await sb.from('saves').select('data').eq('user_id', cloudUser.id).maybeSingle();
     if (error) throw error;
     cloudRow = data && data.data ? data.data : null;
-  } catch (e) { failed = true; }
+  } catch (e) { failed = true; failMsg = e && (e.message || e.code) ? String(e.message || e.code) + (e.code ? ' [' + e.code + ']' : '') : ''; }
   if (failed) {
-    setLgMsg('Không tải được tiến trình từ máy chủ. Hãy kiểm tra kết nối rồi thử lại.', 'err');
+    setLgMsg('Không tải được tiến trình từ máy chủ. Hãy kiểm tra kết nối rồi thử lại.' + (failMsg ? ' Chi tiết: ' + failMsg : ''), 'err');
     $('lgIn').disabled = false; $('lgUp').disabled = false;
     try { await sb.auth.signOut(); } catch (e) { /* bỏ qua */ }
     cloudUser = null; SAVE_KEY = SAVE_BASE; save = mkSave(); state = 'login'; showScreen('login'); return;
